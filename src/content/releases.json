@@ -1,5 +1,38 @@
 [
   {
+    "version": "0.10.33",
+    "status": "published",
+    "released_at": "2026-10-23",
+    "channel": "Checking our numbers",
+    "summary": "Trad's server now works out every trade card's numbers itself and quietly checks them against the ones your browser shows. Nothing changes on screen yet.",
+    "major": [
+      "The server computes each trade's entry, fills, fees and realized P&L alongside your browser, so a later update can send you those numbers instead of your whole fill history."
+    ],
+    "minor": [
+      "Your browser compares its card numbers with the server's in the background and reports only whether they agree, never the numbers themselves."
+    ],
+    "fixes": [
+      "Nothing you see changes in this release."
+    ],
+    "details": [
+      {
+        "category": "major",
+        "title": "Server-side trade numbers",
+        "items": [
+          "The server keeps every trade's numbers up to date as fills arrive, recomputing only the trades a change touches.",
+          "After a few days of matching numbers, cards will switch to the server's numbers and your connection will carry far less data."
+        ]
+      },
+      {
+        "category": "minor",
+        "title": "Private by design",
+        "items": [
+          "The background check sends which field differed and a one-way fingerprint, never amounts or prices."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.10.32",
     "status": "published",
     "released_at": "2026-10-23",
