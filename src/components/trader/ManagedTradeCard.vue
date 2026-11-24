@@ -9,7 +9,6 @@ import type { BrowserAccountSnapshot } from '@/lib/gateway'
 import type { ManagedTradeView } from '@/lib/projection/tradeWorkspace'
 import { managedTradeActions } from '@/lib/projection/tradeWorkspaceActions'
 import { managedTradeTrailingEntries } from '@/lib/projection/tradeWorkspaceCharts'
-import { tradeProgressMessage } from '@/lib/projection/tradeProgress'
 import { longPress } from '@/lib/longPress'
 import { useAccountsStore } from '@/stores/accounts'
 import { useProjectionUiStore } from '@/stores/projectionUi'
@@ -18,6 +17,7 @@ import ManagedTradeChart from './ManagedTradeChart.vue'
 import ManagedTradeExpansion from './ManagedTradeExpansion.vue'
 import ManagedTradeMenu, { type ManagedTradeDetailTab } from './ManagedTradeMenu.vue'
 import ManagedTradeMetrics from './ManagedTradeMetrics.vue'
+import ManagedTradeStatus from './ManagedTradeStatus.vue'
 import { recordTelemetry } from '@/lib/telemetry'
 import MarketSymbolLabel from '@/components/general/MarketSymbolLabel.vue'
 
@@ -64,12 +64,6 @@ const createdAtTitle = computed(() => new Date(createdAt.value).toLocaleString()
 const rootCommandId = computed(() => props.trade.primaryCommand.command_id)
 const shortRootCommandId = computed(() => rootCommandId.value.slice(0, 8))
 const tradeIdCopied = ref(false)
-const entryChase = computed(() => {
-  const root = props.trade.primaryCommand.root
-  if (root.kind !== 'chase') return null
-  return props.snapshot.chases.find((chase) => chase.chase_id === root.id) ?? null
-})
-const progressMessage = computed(() => tradeProgressMessage(props.trade, entryChase.value))
 const createdAtLabel = computed(() => {
   const created = new Date(createdAt.value)
   if (Number.isNaN(created.getTime())) return ''
@@ -280,8 +274,7 @@ async function copyTradeId(): Promise<void> {
 
     <div class="trade-body">
       <div class="trade-summary">
-        <div v-if="trade.attentionReason" class="trade-alert">{{ trade.attentionReason }}</div>
-        <div v-else-if="progressMessage" class="trade-progress">{{ progressMessage }}</div>
+        <ManagedTradeStatus :trade="trade" :snapshot="snapshot" />
         <ManagedTradeMetrics
           :trade="trade"
           :stale="stale === true"
@@ -346,12 +339,6 @@ async function copyTradeId(): Promise<void> {
 }
 .trade-card.trade-active {
   border-left-color: var(--state-success);
-}
-.trade-progress {
-  padding: 0.45rem 0.75rem;
-  color: var(--state-warning);
-  border-bottom: 1px solid var(--border-subtle);
-  background: color-mix(in srgb, var(--state-warning) 8%, transparent);
 }
 .trade-card.trade-taken_over {
   border-left-color: var(--state-info);
@@ -457,12 +444,6 @@ async function copyTradeId(): Promise<void> {
 }
 .trade-card.stale .trade-metrics {
   opacity: 0.6;
-}
-.trade-alert {
-  padding: 0.55rem 0.75rem;
-  color: var(--state-error);
-  background: color-mix(in srgb, var(--state-error) 8%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--state-error) 30%, var(--border-subtle));
 }
 .trade-body {
   display: grid;

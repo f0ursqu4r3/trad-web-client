@@ -21,6 +21,7 @@ import {
   engineProjectionSnapshot,
 } from './engineProjectionFixtureData'
 import { installProjectionProbe } from './projectionProbe'
+import { withRejectedClose } from './rejectedCloseFixture'
 
 const accounts = useAccountsStore()
 const projections = useAccountProjectionStore()
@@ -77,6 +78,7 @@ accounts.accountsRaw = [
 accounts.selectedAccountId = fixtureAccountId
 accounts.lastFetchedAt = Date.now()
 const initialProjection = engineProjectionSnapshot()
+if (new URLSearchParams(location.search).has('rejected_close')) withRejectedClose(initialProjection)
 if (new URLSearchParams(location.search).has('pro_rata_protection')) {
   const takeProfit = initialProjection.native_protections
     .find((row) => row.symbol === 'ETH')

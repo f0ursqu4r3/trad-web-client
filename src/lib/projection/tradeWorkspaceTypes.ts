@@ -18,6 +18,24 @@ export type ManagedTradeLifecycle =
   | 'taken_over'
   | 'closed'
 
+// A finished action on the trade that failed and changed nothing: shown as a
+// plain line on the card until the client dismisses it (tradeAttention.ts).
+export interface TradeNotice {
+  // `command:<id>` or `order:<id>`; the key a dismissal is stored under.
+  id: string
+  // What failed, in a word or two: "Close", "Cancel", "Add".
+  action: string
+  // When the failed action was asked for.
+  at: number
+  reason: string
+}
+
+// An entry that ended with nothing filled and nothing left working.
+export interface TradeEntryOutcome {
+  kind: 'not_filled' | 'rejected'
+  reason: string
+}
+
 export interface ManagedTradeView {
   tradeId: string
   scopeId: string
@@ -25,7 +43,10 @@ export interface ManagedTradeView {
   side: PositionSide
   entryLabel: string
   lifecycle: ManagedTradeLifecycle
+  // Only what is wrong now and needs action; history goes to `notices`.
   attentionReason: string | null
+  notices: TradeNotice[]
+  entryOutcome: TradeEntryOutcome | null
   createdAt: number
   primaryCommand: CommandProjection
   commands: CommandProjection[]

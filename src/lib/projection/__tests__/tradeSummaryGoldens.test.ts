@@ -20,6 +20,12 @@ import { canonicalJson, cardSummaryFields, type SummaryValue } from '../tradeSum
 // To refresh after an intended card change: regenerate the goldens there
 // with tools/golden/regenerate.sh against this checkout, then copy inputs and
 // goldens here (gzip -9 -n).
+//
+// v0.11.2 (red means now, tradeAttention.ts): edge_failed_entry trade
+// ...0003, an entry rejected with nothing filled, has attention_reason null
+// here (it is a closed row with an entry outcome now). Changed in this copy
+// only; the backend's goldens and its `trade_summary::lifecycle::attention`
+// must follow before the shadow comparison agrees again.
 
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'trade_summaries')
 

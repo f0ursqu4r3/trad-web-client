@@ -2,7 +2,6 @@ import type {
   BrowserAccountSnapshot,
   CommandProjection,
   ExecutionProjection,
-  NativeProtectionProjection,
   OrderProjection,
   OwnedExposureProjection,
   PositionProjection,
@@ -16,9 +15,9 @@ import {
   sumExact,
 } from '../exactDecimalMath.ts'
 import { commandNativeProtection } from '../engineCommands/protectionAmendment.ts'
-import { orderNeedsReconciliation, presentedProtectionStatus } from './confirmation.ts'
 import { summarizeProjectionExecutions } from './executionEconomics.ts'
 import { commandKindLabel } from './presentation.ts'
+import { tradeAttention, tradeFailureEvents } from './tradeAttention.ts'
 import { descendantOrderIds, relatedCommandIds } from './tradeWorkspaceRelationships.ts'
 import type { ManagedTradeLifecycle, ManagedTradeView, TradeSeed } from './tradeWorkspaceTypes.ts'
 import {
@@ -49,13 +48,10 @@ export function buildManagedTrade(
   const selectedOrderIds = new Set(orders.map((row) => row.order_id))
   const protection = commandNativeProtection(seed.primaryCommand, snapshot.native_protections)
   const protectionScopeId = protection?.scope_id ?? null
-  const closeOrderIds = new Set(
-    snapshot.close_workflows
-      .filter((workflow) =>
-        workflow.requested_reductions.some((row) => row.scope_id === seed.scopeId),
-      )
-      .map((workflow) => workflow.close_order_id),
+  const closeWorkflows = snapshot.close_workflows.filter((workflow) =>
+    workflow.requested_reductions.some((row) => row.scope_id === seed.scopeId),
   )
+  const closeOrderIds = new Set(closeWorkflows.map((workflow) => workflow.close_order_id))
   for (const order of orders) {
     if (
       commands.some(
@@ -87,11 +83,21 @@ export function buildManagedTrade(
   )
   const located = positionsByScope.get(seed.scopeId) ?? null
   const symbol = tradeSymbol(snapshot, seed.primaryCommand, orders, located?.position ?? null)
+  const failureEvents = tradeFailureEvents({
+    primaryCommand: seed.primaryCommand,
+    commands,
+    orders,
+    executions,
+    closeWorkflows,
+    amendments: snapshot.protection_amendments.filter((row) => commandIds.has(row.command_id)),
+    exposure: located?.exposure ?? null,
+  })
   const attentionReason = tradeAttention(
     commands,
     orders,
     protection,
     snapshot.checkpoint.new_risk_blocked_symbols?.[symbol] ?? null,
+    failureEvents,
   )
   const economics = summarizeProjectionExecutions(executions)
   const pnlAsset = economicAsset(economics.realizedPnl, economics.totalFees)
@@ -155,6 +161,8 @@ export function buildManagedTrade(
       isClosing(snapshot, seed.scopeId),
     ),
     attentionReason,
+    notices: failureEvents.notices,
+    entryOutcome: failureEvents.entryOutcome,
     createdAt: seed.primaryCommand.accepted_at,
     primaryCommand: seed.primaryCommand,
     commands,
@@ -334,38 +342,6 @@ function entryLabel(command: CommandProjection): string {
   }
   if (command.accepted.kind === 'place_execution_group') return 'Split order'
   return commandKindLabel(command.accepted.kind).replace(/ Order$/, '')
-}
-
-// A coin-level reason flags a trade only when the engine blocks the coin
-// itself; otherwise only the trade's own commands, orders and protection do.
-function tradeAttention(
-  commands: CommandProjection[],
-  orders: OrderProjection[],
-  protection: NativeProtectionProjection | null,
-  coinBlockedReason: string | null,
-): string | null {
-  if (coinBlockedReason !== null) return coinBlockedReason
-  const failedCommand = commands.find(
-    (row) => row.lifecycle === 'failed' || row.lifecycle === 'reconciliation_required',
-  )
-  if (failedCommand !== undefined) {
-    return (
-      failedCommand.failure_reason ?? `${commandKindLabel(failedCommand.accepted.kind)} failed.`
-    )
-  }
-  const blockedOrder = orders.find(
-    (row) => orderNeedsReconciliation(row) || row.failure_reason !== null,
-  )
-  if (blockedOrder !== undefined) {
-    return (
-      blockedOrder.blocking_reason ?? blockedOrder.failure_reason ?? 'Order requires attention.'
-    )
-  }
-  const protectionStatus = protection === null ? null : presentedProtectionStatus(protection)
-  if (protectionStatus === 'failed_unprotected' || protectionStatus === 'reconciliation_required') {
-    return protection?.failure_reason ?? 'Protection requires attention.'
-  }
-  return null
 }
 
 function tradeLifecycle(

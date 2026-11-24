@@ -667,6 +667,25 @@ test('a refused re-arm shows the engine reason and opens nothing', async ({ page
   await expect(page.getByRole('dialog', { name: 'Re-arm Protection' })).toHaveCount(0)
 })
 
+test('a rejected close is a dismissible notice on a trade that stays active', async ({ page }) => {
+  await page.goto('/e2e/trader-workspace?rejected_close')
+  const eth = page.getByTestId('managed-trade-card').filter({ hasText: 'ETH' })
+  const notice = eth.getByTestId('trade-notice')
+  await expect(notice).toContainText('Close failed')
+  await expect(notice).toContainText('The trade did not change.')
+  await expect(notice).toContainText('Cannot automatically accept new margin tiers')
+  await expect(eth).toHaveClass(/trade-active/)
+  await expect(eth.locator('.trade-alert')).toHaveCount(0)
+  await expect(eth.getByRole('button', { name: 'Edit protection' })).toBeVisible()
+  await expect(eth.getByRole('button', { name: 'close all', exact: true })).toBeVisible()
+
+  await notice.getByRole('button', { name: 'Dismiss: Close failed' }).click()
+  await expect(notice).toHaveCount(0)
+  await page.reload()
+  await expect(eth).toHaveClass(/trade-active/)
+  await expect(eth.getByTestId('trade-notice')).toHaveCount(0)
+})
+
 test('reconciliation-blocked protection edit explains intent without sending a command', async ({
   page,
 }) => {
