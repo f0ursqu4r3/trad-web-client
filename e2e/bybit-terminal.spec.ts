@@ -1962,7 +1962,8 @@ test('Hyperliquid account panel submits wallet-signed agent and builder approval
       hyperliquidChain: 'Testnet',
       signatureChainId: '0x66eee',
       agentAddress: '0x2222222222222222222222222222222222222222',
-      agentName: 'trad-17171717',
+      // 180 days less an hour after the nonce
+      agentName: 'trad-17171717 valid_until 1795548400123',
       nonce: 1780000000123,
     },
     nonce: 1780000000123,
@@ -2042,7 +2043,8 @@ test('Hyperliquid account panel submits wallet-signed agent and builder approval
     message: {
       hyperliquidChain: 'Testnet',
       agentAddress: '0x2222222222222222222222222222222222222222',
-      agentName: 'trad-17171717',
+      // 180 days less an hour after the nonce
+      agentName: 'trad-17171717 valid_until 1795548400123',
       nonce: 1780000000123,
     },
   })

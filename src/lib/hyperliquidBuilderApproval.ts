@@ -1,4 +1,8 @@
 import { NetworkType } from '@/lib/ws/protocol'
+import {
+  HYPERLIQUID_AGENT_NAME_MAX_LENGTH,
+  hyperliquidAgentNameWithExpiry,
+} from './hyperliquidAgentName'
 
 type EthereumProvider = {
   request(args: { method: string; params?: unknown[] }): Promise<unknown>
@@ -132,6 +136,10 @@ export async function signHyperliquidBuilderApproval(params: {
   }
 }
 
+// `agentName` is the agent's base name. The action and the typed data both
+// sign `<agentName> valid_until <nonce + 180 days - 1 hour>`
+// (hyperliquidAgentName.ts), so every new approval lasts 180 days; the
+// Gateway is sent the base name beside it as `agent_name`.
 export async function signHyperliquidAgentApproval(params: {
   network: NetworkType
   userAddress: string
@@ -152,14 +160,15 @@ export async function signHyperliquidAgentApproval(params: {
     )
   }
 
-  const agentName = (params.agentName ?? '').trim()
-  if (agentName.length > 16) {
+  const baseName = (params.agentName ?? '').trim()
+  if (baseName.length > HYPERLIQUID_AGENT_NAME_MAX_LENGTH) {
     throw new Error('Hyperliquid agent name must be 16 characters or fewer.')
   }
 
   const chain = hyperliquidChain(params.network)
   await ensureWalletChain(provider, chain)
   const nonce = Date.now()
+  const agentName = hyperliquidAgentNameWithExpiry(baseName, nonce)
   const action: HyperliquidAgentApprovalAction = {
     type: 'approveAgent',
     hyperliquidChain: chain.hyperliquidChain,

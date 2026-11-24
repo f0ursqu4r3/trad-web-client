@@ -228,13 +228,15 @@ test('renew, sign the replacement under its exact name, and switch', async ({ pa
     hyperliquidChain: 'Mainnet',
     signatureChainId: '0xa4b1',
     agentAddress: REPLACEMENT,
-    agentName: 'trad-2',
   })
   expect(approval.action.nonce).toBe(approval.nonce)
+  // the signed name asks for 180 days less an hour from the nonce
+  const signedName = `trad-2 valid_until ${approval.nonce + 180 * DAY - 60 * 60 * 1000}`
+  expect(approval.action.agentName).toBe(signedName)
   const typed = (await page.evaluate(
     () => (window as unknown as { __signedTypedData: Array<{ message: Json }> }).__signedTypedData,
   )) as Array<{ message: Json }>
-  expect(typed[0]?.message.agentName).toBe('trad-2')
+  expect(typed[0]?.message.agentName).toBe(signedName)
   expect(gw.accountFetches).toBeGreaterThan(fetchesBefore)
   await expect(panel.getByRole('button', { name: 'Renew agent' })).toBeVisible()
   await expect(panel).not.toHaveClass(/agent-renewal--due/)

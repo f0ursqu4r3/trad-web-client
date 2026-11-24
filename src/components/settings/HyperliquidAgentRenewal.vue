@@ -120,7 +120,7 @@ function approve() {
   const renewal = pending.value
   if (!credential || !renewal) return
   void run('sign', async () => {
-    // exactly the pending name: Hyperliquid's own expiry applies
+    // the pending name; the signed name asks Hyperliquid for 180 days
     const signed = await signHyperliquidAgentApproval({
       network: props.account.network,
       userAddress: credential.user_address,

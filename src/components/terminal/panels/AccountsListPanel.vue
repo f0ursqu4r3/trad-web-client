@@ -30,6 +30,7 @@ import {
 import { createLogger } from '@/lib/utils'
 import { hyperliquidTargetTotalTenthsBps } from '@/lib/accountMetadata'
 import { HYPERLIQUID_MAX_BUILDER_FEE_TENTHS_BPS } from '@/lib/hyperliquidBuilderApproval'
+import { hyperliquidAgentBaseName } from '@/lib/hyperliquidAgentName'
 import {
   isValidExecutionGuardPercent,
   percentToTenthsBps,
@@ -565,7 +566,7 @@ async function approveHyperliquidAgent(account: AccountRecord) {
     const response = await accounts.approveHyperliquidAgent(account.id, {
       ...signed,
       agent_address: agentAddress,
-      agent_name: signed.action.agentName,
+      agent_name: hyperliquidAgentBaseName(signed.action.agentName),
     })
     agentApprovalVersions[account.id] = (agentApprovalVersions[account.id] ?? 0) + 1
     const message = response.agent_approved

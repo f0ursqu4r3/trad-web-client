@@ -14,6 +14,7 @@ import type {
   HyperliquidPendingRenewal,
 } from './hyperliquidAgentConnections.ts'
 import type { SignedHyperliquidAgentApproval } from '../hyperliquidBuilderApproval.ts'
+import { hyperliquidAgentBaseName } from '../hyperliquidAgentName.ts'
 
 const root = '/hyperliquid/agent-wallets'
 
@@ -83,11 +84,12 @@ export function submitAgentRenewalApproval(
   renewal: HyperliquidPendingRenewal,
   signed: SignedHyperliquidAgentApproval,
 ) {
-  // the first approval's request shape
+  // the first approval's request shape; `agent_name` is the base name, the
+  // signed action carries it with its ` valid_until` suffix
   const body = {
     ...signed,
     agent_address: renewal.agent_address,
-    agent_name: signed.action.agentName,
+    agent_name: hyperliquidAgentBaseName(signed.action.agentName),
   }
   return ask(() => apiPost(path(credentialId, '/approval'), body, { throwOnHTTPError: false }))
 }
