@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import FailureReason from '@/components/general/FailureReason.vue'
 import type { BrowserAccountSnapshot } from '@/lib/gateway'
 import { tradeProgressMessage } from '@/lib/projection/tradeProgress'
 import { visibleTradeNotices } from '@/lib/projection/tradeNoticeDismissals'
@@ -32,11 +33,13 @@ function when(at: number): string {
 </script>
 
 <template>
-  <div v-if="trade.attentionReason" class="trade-alert">{{ trade.attentionReason }}</div>
+  <div v-if="trade.attentionReason" class="trade-alert">
+    <FailureReason :reason="trade.attentionReason" />
+  </div>
   <div v-else-if="progressMessage" class="trade-progress">{{ progressMessage }}</div>
   <div v-if="trade.entryOutcome" class="trade-outcome" data-testid="trade-entry-outcome">
     <strong>{{ trade.entryOutcome.kind === 'rejected' ? 'Rejected' : 'Not filled' }}</strong>
-    <span>{{ trade.entryOutcome.reason }}</span>
+    <FailureReason :reason="trade.entryOutcome.reason" />
   </div>
   <div
     v-for="notice in visibleNotices"
@@ -48,7 +51,7 @@ function when(at: number): string {
     <p>
       <strong>{{ notice.action }} failed</strong>
       <time :datetime="new Date(notice.at).toISOString()">{{ when(notice.at) }}</time>
-      <span>The trade did not change. {{ notice.reason }}</span>
+      <span>The trade did not change. <FailureReason :reason="notice.reason" /></span>
     </p>
     <button
       class="btn btn-xs"

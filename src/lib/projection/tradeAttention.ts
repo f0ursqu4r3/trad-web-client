@@ -10,6 +10,7 @@ import {
 } from '../gateway/index.ts'
 import { isExactZero } from '../exactDecimalMath.ts'
 import { orderNeedsReconciliation, presentedProtectionStatus } from './confirmation.ts'
+import { isNoFillReason } from './failureReason.ts'
 import { commandKindLabel } from './presentation.ts'
 import type { TradeEntryOutcome, TradeNotice } from './tradeWorkspaceTypes.ts'
 import { terminalLifecycle } from './tradeWorkspaceValues.ts'
@@ -195,7 +196,7 @@ function entryOutcome(rows: TradeFailureRows): TradeEntryOutcome | null {
         `${commandKindLabel(primary.accepted.kind)} failed.`)
       : orderReason
   if (reason === null) return null
-  const noMatch = /could not immediately match/i.test(reason)
+  const noMatch = isNoFillReason(reason)
   const rejected = entryOrders.some((row) => row.lifecycle === 'rejected')
   return { kind: rejected && !noMatch ? 'rejected' : 'not_filled', reason }
 }

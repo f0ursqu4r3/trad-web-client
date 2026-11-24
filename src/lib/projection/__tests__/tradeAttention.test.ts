@@ -8,6 +8,7 @@ import {
   REJECTED_CLOSE_COMMAND_ID as CLOSE_COMMAND_ID,
   withRejectedClose,
 } from '../../../views/e2e/rejectedCloseFixture.ts'
+import { withUnfilledEntry } from '../../../views/e2e/unfilledEntryFixture.ts'
 import { tradeWorkspaceProjection } from '../tradeWorkspace.ts'
 import { managedTradeActions } from '../tradeWorkspaceActions.ts'
 import {
@@ -154,22 +155,6 @@ test('a failed protection change that applied no step is a notice; one that appl
 // The 2026-11-23 entries: an IOC that found nothing at its limit, and an
 // entry refused because the agent key had expired. Nothing filled, nothing
 // left: a closed row that says why, not an alarm.
-function withUnfilledEntry(snapshot: BrowserAccountSnapshot, reason: string): void {
-  const primary = snapshot.commands.find((row) => row.accepted.kind === 'place_order')!
-  const entry = snapshot.orders.find((row) => row.command_id === primary.command_id)!
-  const position = snapshot.positions.find((row) => row.symbol === 'ETH')!
-  primary.lifecycle = 'failed'
-  primary.failure_reason = reason
-  entry.lifecycle = 'rejected'
-  entry.terminal = true
-  entry.filled_quantity = '0'
-  entry.remaining_quantity = entry.target_quantity
-  entry.failure_reason = reason
-  snapshot.executions = snapshot.executions.filter((row) => row.fill.symbol !== 'ETH')
-  delete position.owned_exposure['scope-filled']
-  position.exchange_quantity.long = '0'
-  position.owned_quantity.long = '0'
-}
 
 test('a rejected entry with no fill is a closed row that says why', () => {
   const reason = 'Hyperliquid: User or API Wallet 0xaceb0000 does not exist.'
@@ -200,6 +185,18 @@ test('an entry that found nothing to match is a closed row marked not filled', (
 
   assert.equal(trade.lifecycle, 'closed')
   assert.equal(trade.attentionReason, null)
+  assert.deepEqual(trade.entryOutcome, { kind: 'not_filled', reason })
+})
+
+test('a no-fill entry in the plain v0.11.2 wording is not filled either', () => {
+  const reason =
+    "No fill: the price moved past this order's limit of 149.42 before Hyperliquid matched it. (Hyperliquid: Order could not immediately match against any resting orders. asset=110002)"
+  const snapshot = engineProjectionSnapshot()
+  withUnfilledEntry(snapshot, reason)
+
+  const trade = ethTrade(snapshot)
+
+  assert.equal(trade.lifecycle, 'closed')
   assert.deepEqual(trade.entryOutcome, { kind: 'not_filled', reason })
 })
 

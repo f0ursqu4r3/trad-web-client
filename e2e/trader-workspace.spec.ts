@@ -686,6 +686,24 @@ test('a rejected close is a dismissible notice on a trade that stays active', as
   await expect(eth.getByTestId('trade-notice')).toHaveCount(0)
 })
 
+test('a market entry that got no fill says so plainly and keeps the venue text', async ({
+  page,
+}) => {
+  await page.goto('/e2e/trader-workspace?unfilled_entry')
+  const workspace = page.getByTestId('trader-workspace')
+  await workspace.getByRole('button', { name: /^Closed / }).click()
+  const eth = workspace.getByTestId('managed-trade-card').filter({ hasText: 'ETH' })
+  const outcome = eth.getByTestId('trade-entry-outcome')
+  await expect(outcome).toContainText('Not filled')
+  await expect(outcome.locator('.failure-message')).toHaveText(
+    "No fill: the price moved past this order's limit of 1801.42 before Hyperliquid matched it.",
+  )
+  await expect(outcome.getByTestId('failure-venue')).toHaveText(
+    'Hyperliquid: Order could not immediately match against any resting orders. asset=1',
+  )
+  await expect(eth.locator('.trade-alert')).toHaveCount(0)
+})
+
 test('reconciliation-blocked protection edit explains intent without sending a command', async ({
   page,
 }) => {

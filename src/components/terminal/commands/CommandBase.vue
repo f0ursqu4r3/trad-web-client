@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import DropMenu from '@/components/general/DropMenu.vue'
 import { type DropMenuItem } from '@/components/general/DropMenu.vue'
+import FailureReason from '@/components/general/FailureReason.vue'
 import { ChevronDown, Pin } from 'lucide-vue-next'
 import { formatName } from '@/lib/utils'
 import type { CommandActionContextStatus } from '@/stores/command'
@@ -387,7 +388,7 @@ const touchContext = longPress((_commandId: string, x, y) => {
       class="mx-3 mb-2 mt-0 border-l-2 border-[var(--color-error)] pl-2 text-[11px] text-error"
       :title="props.result"
     >
-      {{ props.result }}
+      <FailureReason :reason="props.result" />
     </p>
 
     <div v-if="expanded" class="px-3 py-2">

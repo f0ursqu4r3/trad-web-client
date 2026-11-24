@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import FailureReason from '@/components/general/FailureReason.vue'
 import { orderGenerationLifecycleName, type OrderProjection } from '@/lib/gateway'
 import DetailGrid from './DetailGrid.vue'
 import EvidenceDisclosure from './EvidenceDisclosure.vue'
@@ -36,7 +37,6 @@ const quantityRows = computed(() => [
 const generations = computed(() =>
   Object.values(props.order.generations).sort((left, right) => left.generation - right.generation),
 )
-
 </script>
 
 <template>
@@ -46,7 +46,7 @@ const generations = computed(() =>
 
     <div v-if="order.failure_reason" class="failure-block">
       <span>Order Failure</span>
-      {{ order.failure_reason }}
+      <FailureReason :reason="order.failure_reason" />
     </div>
 
     <div v-if="order.blocking_reason" class="blocking-block">

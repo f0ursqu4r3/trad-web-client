@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 
 import FormField from '@/components/forms/FormField.vue'
+import FailureReason from '@/components/general/FailureReason.vue'
 import BaseCommandModal from '@/components/terminal/modals/commands/BaseCommandModal.vue'
 import { useEngineCommandSubmission } from '@/composables/useEngineCommandSubmission'
 import { useTelemetryAction } from '@/composables/useTelemetryAction'
@@ -97,7 +98,7 @@ function closeModal(): void {
         Places Trad's stop/TP again; orders you placed on Hyperliquid are not touched.
       </p>
       <p v-if="protection?.failure_reason" class="rearm-reason" data-testid="rearm-flag-reason">
-        {{ protection.failure_reason }}
+        <FailureReason :reason="protection.failure_reason" />
       </p>
       <FormField
         v-for="child in editable"
