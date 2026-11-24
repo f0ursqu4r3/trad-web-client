@@ -3,10 +3,14 @@ import type { BrowserAccountSnapshot, PlaceOrderIntent } from '@/lib/gateway'
 // The 2026-11-23 production case on the fixture's ETH trade: a risk-sized
 // market buy went out as an IOC with a limit just above the ask, the price
 // moved past it before Hyperliquid matched, and nothing filled. Used by the
-// projection tests and by /e2e/trader-workspace?unfilled_entry.
+// projection tests and by /e2e/trader-workspace?unfilled_entry; the same
+// entry refused for an expired key by ?rejected_entry.
 
 export const NO_FILL_REASON =
   "No fill: the price moved past this order's limit of 1801.42 before Hyperliquid matched it. (Hyperliquid: Order could not immediately match against any resting orders. asset=1)"
+
+export const EXPIRED_KEY_REASON =
+  "Hyperliquid no longer accepts this account's Trad key: it expired or was removed. Renew the key in Settings, then try again. (Hyperliquid: User or API Wallet 0xaceb960aa01c5e1931f08436609de0ea1feef9a8 does not exist.)"
 
 // The entry exactly as the ticket sent it: $250 risk at a 1750 stop, half
 // off at 1900, the rest left to the stop.

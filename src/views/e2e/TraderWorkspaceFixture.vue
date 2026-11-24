@@ -22,7 +22,12 @@ import {
 } from './engineProjectionFixtureData'
 import { installProjectionProbe } from './projectionProbe'
 import { withRejectedClose } from './rejectedCloseFixture'
-import { NO_FILL_REASON, withUnfilledEntry } from './unfilledEntryFixture'
+import {
+  AUTHORED_ENTRY,
+  EXPIRED_KEY_REASON,
+  NO_FILL_REASON,
+  withUnfilledEntry,
+} from './unfilledEntryFixture'
 
 const accounts = useAccountsStore()
 const projections = useAccountProjectionStore()
@@ -81,7 +86,10 @@ accounts.lastFetchedAt = Date.now()
 const initialProjection = engineProjectionSnapshot()
 if (new URLSearchParams(location.search).has('rejected_close')) withRejectedClose(initialProjection)
 if (new URLSearchParams(location.search).has('unfilled_entry')) {
-  withUnfilledEntry(initialProjection, NO_FILL_REASON)
+  withUnfilledEntry(initialProjection, NO_FILL_REASON, AUTHORED_ENTRY)
+}
+if (new URLSearchParams(location.search).has('rejected_entry')) {
+  withUnfilledEntry(initialProjection, EXPIRED_KEY_REASON, AUTHORED_ENTRY)
 }
 if (new URLSearchParams(location.search).has('pro_rata_protection')) {
   const takeProfit = initialProjection.native_protections

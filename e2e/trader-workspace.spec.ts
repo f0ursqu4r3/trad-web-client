@@ -704,6 +704,66 @@ test('a market entry that got no fill says so plainly and keeps the venue text',
   await expect(eth.locator('.trade-alert')).toHaveCount(0)
 })
 
+test('an unfilled market entry is sent again at a freshly planned price', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/e2e/trader-workspace?unfilled_entry')
+  const workspace = page.getByTestId('trader-workspace')
+  await workspace.getByRole('button', { name: /^Closed / }).click()
+  const eth = workspace.getByTestId('managed-trade-card').filter({ hasText: 'ETH' })
+  const retry = eth.getByTestId('trade-retry')
+  await expect(retry).toContainText('Same risk 250, stop 1,750, 1 take profit')
+
+  await retry.getByRole('button', { name: 'Retry at current price' }).click()
+  const send = retry.getByRole('button', { name: 'Buy again · fills up to 63,906.5' })
+  await expect(send).toBeVisible()
+  await expect(send).toBeInViewport()
+  let evidence = JSON.parse((await page.getByTestId('submitted-command-evidence').textContent())!)
+  expect(evidence.count).toBe(0)
+
+  await send.click()
+  await expect(retry).toContainText('Sent again at the current price.')
+  evidence = JSON.parse((await page.getByTestId('submitted-command-evidence').textContent())!)
+  expect(evidence.count).toBe(1)
+  expect(evidence.intent).toEqual({
+    kind: 'place_order',
+    parameters: {
+      symbol: 'ETH',
+      position_side: 'long',
+      sizing: { kind: 'risk_at_stop', loss_amount: '250' },
+      execution: { kind: 'market' },
+      protection: {
+        take_profits: [
+          {
+            trigger_price: '1900',
+            trigger_source: 'mark_price',
+            execution: { kind: 'market' },
+            allocation: { kind: 'fraction', fraction: '0.5' },
+          },
+        ],
+        stop_loss: {
+          trigger_price: '1750',
+          trigger_source: 'mark_price',
+          execution: { kind: 'market' },
+        },
+      },
+      shape: { kind: 'single' },
+    },
+  })
+  await expect(retry.getByRole('button')).toHaveCount(0)
+})
+
+test('a refused entry offers no retry', async ({ page }) => {
+  await page.goto('/e2e/trader-workspace?rejected_entry')
+  const workspace = page.getByTestId('trader-workspace')
+  await workspace.getByRole('button', { name: /^Closed / }).click()
+  const eth = workspace.getByTestId('managed-trade-card').filter({ hasText: 'ETH' })
+  await expect(eth.getByTestId('trade-entry-outcome')).toContainText('Rejected')
+  await expect(eth.getByTestId('trade-entry-outcome').locator('.failure-message')).toHaveText(
+    "Hyperliquid no longer accepts this account's Trad key: it expired or was removed. Renew the key in Settings, then try again.",
+  )
+  await expect(eth.getByTestId('trade-retry')).toHaveCount(0)
+})
+
 test('reconciliation-blocked protection edit explains intent without sending a command', async ({
   page,
 }) => {

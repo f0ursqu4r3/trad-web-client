@@ -3,14 +3,17 @@ import { computed } from 'vue'
 
 import FailureReason from '@/components/general/FailureReason.vue'
 import type { BrowserAccountSnapshot } from '@/lib/gateway'
+import { marketEntryRetryIntent } from '@/lib/projection/marketEntryRetry'
 import { tradeProgressMessage } from '@/lib/projection/tradeProgress'
 import { visibleTradeNotices } from '@/lib/projection/tradeNoticeDismissals'
 import type { ManagedTradeView } from '@/lib/projection/tradeWorkspace'
 import { useTradeNoticesStore } from '@/stores/tradeNotices'
+import ManagedTradeRetry from './ManagedTradeRetry.vue'
 
 // The lines under a trade card's heading: what is wrong now (red), or what
-// Trad is working on; then how a closed entry ended, then failed actions
-// that changed nothing, each kept until the client dismisses it.
+// Trad is working on; then how a closed entry ended (with a retry for a
+// market entry that got no fill), then failed actions that changed nothing,
+// each kept until the client dismisses it.
 const props = defineProps<{ trade: ManagedTradeView; snapshot: BrowserAccountSnapshot }>()
 
 const notices = useTradeNoticesStore()
@@ -20,6 +23,7 @@ const entryChase = computed(() => {
   return props.snapshot.chases.find((chase) => chase.chase_id === root.id) ?? null
 })
 const progressMessage = computed(() => tradeProgressMessage(props.trade, entryChase.value))
+const retryIntent = computed(() => marketEntryRetryIntent(props.trade))
 const visibleNotices = computed(() => visibleTradeNotices(props.trade.notices, notices.dismissed))
 
 function when(at: number): string {
@@ -41,6 +45,11 @@ function when(at: number): string {
     <strong>{{ trade.entryOutcome.kind === 'rejected' ? 'Rejected' : 'Not filled' }}</strong>
     <FailureReason :reason="trade.entryOutcome.reason" />
   </div>
+  <ManagedTradeRetry
+    v-if="retryIntent"
+    :command-id="trade.primaryCommand.command_id"
+    :intent="retryIntent"
+  />
   <div
     v-for="notice in visibleNotices"
     :key="notice.id"
