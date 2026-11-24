@@ -1,5 +1,44 @@
 [
   {
+    "version": "0.11.2",
+    "status": "draft",
+    "released_at": null,
+    "channel": "Red means now",
+    "summary": "A market order shows the worst price it may fill at and that limit now fits the trade, a close can no longer be blocked by a Hyperliquid margin change, an expiring Hyperliquid key is announced two weeks ahead, and a trade is only red when something needs you now.",
+    "major": [
+      "A market order shows its limit before you send it (“Fills up to 149.42”). The limit is your account’s market guard, widened for a trade with a far stop to a tenth of the stop distance, never past 1%. A risk-sized trade is sized at that limit, so its risk stays within your budget.",
+      "A market close now fills in a fast market: it is bounded like a stop (10%) instead of like an entry.",
+      "Trad warns from 14 days before a Hyperliquid key expires, asks you to renew in the last 3 days, and says “Trading paused” if it runs out. New keys last 180 days instead of 90."
+    ],
+    "minor": [
+      "A market entry that got no fill says so in plain words and can be sent again at the current price, with the new limit shown first.",
+      "A failed close or protection change that left the trade as it was is a note on the trade that you dismiss. The trade stays active and its buttons keep working.",
+      "Known Hyperliquid refusals are explained in plain words, with Hyperliquid’s own text under them."
+    ],
+    "fixes": [
+      "After Hyperliquid changed a coin’s margin tiers, closes on that coin were refused until the leverage was set again by hand. Trad now sets the leverage you already have (lowered only if Hyperliquid’s new maximum is lower) and sends the order again.",
+      "A Hyperliquid key could expire with no warning when it was approved before Trad recorded expiry dates. Trad now reads every key’s expiry from Hyperliquid each hour.",
+      "A trade stayed red forever after one failed close, although nothing about it had changed."
+    ],
+    "details": [
+      {
+        "category": "major",
+        "title": "Market orders",
+        "items": [
+          "Hyperliquid has no true market order: Trad sends an order that fills at once or not at all, with a limit. That limit is now visible and is the exact price the order is sent with.",
+          "If the price moves past the limit before Hyperliquid matches the order, nothing fills. Trad does not chase the price for you; the trade row offers a retry and shows the new limit before you accept it."
+        ]
+      },
+      {
+        "category": "major",
+        "title": "Hyperliquid keys",
+        "items": [
+          "Only your wallet can approve a new key, so Trad cannot renew it for you. Orders already resting on Hyperliquid keep working after a key expires, but Trad cannot place, move, cancel or close anything until you renew."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.11.0",
     "status": "draft",
     "released_at": null,
