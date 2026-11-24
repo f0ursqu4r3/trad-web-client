@@ -9,6 +9,7 @@ import EngineWorkspace from '@/components/engine/EngineWorkspace.vue'
 import EngineCommandPalette from '@/components/engine/commands/EngineCommandPalette.vue'
 import TerminalAccountEmptyState from '@/components/terminal/TerminalAccountEmptyState.vue'
 import AgentExpiryNotice from '@/components/general/AgentExpiryNotice.vue'
+import AgentExpiryPrompt from '@/components/general/AgentExpiryPrompt.vue'
 import TradeWorkspace, { type TraderWorkspaceSection } from '@/components/trader/TradeWorkspace.vue'
 import { useAccountsStore } from '@/stores/accounts'
 import { openCommandPalette } from '@/lib/engineCommands/palette'
@@ -101,6 +102,7 @@ onMounted(async () => {
       <EngineCommandPalette />
     </nav>
     <AgentExpiryNotice :accounts="accounts.accounts" />
+    <AgentExpiryPrompt :accounts="accounts.accounts" />
 
     <TradeWorkspace
       v-if="surface === 'workspace'"

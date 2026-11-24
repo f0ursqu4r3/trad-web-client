@@ -318,7 +318,7 @@ test('the expiry banner link starts the renewal at once', async ({ page }) => {
 
 test('the banner on the authorization page starts the renewal too', async ({ page }) => {
   const { gw, panel } = await openAuthorization(page)
-  await page.getByTestId('agent-expiry').getByRole('link', { name: 'Renew agent' }).click()
+  await page.getByTestId('agent-expiry').getByRole('link', { name: 'Renew now' }).click()
   await expect(panel).toContainText(`Replacement agent trad-2 (${REPLACEMENT}) waits for`)
   expect(gw.starts).toEqual([{}])
 })

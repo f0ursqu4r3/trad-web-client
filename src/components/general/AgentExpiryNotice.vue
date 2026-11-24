@@ -3,9 +3,10 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { agentExpiryNotices, type AgentExpiryAccount } from '@/lib/agentExpiry'
 
-// Warns from 7 days before a Hyperliquid agent wallet expires. The node
-// refuses new trades on the account from 24 hours before; after the expiry
-// nothing can be signed, exits included. Never hidden while it applies.
+// Warns from 14 days before a Hyperliquid agent key expires, and stays as
+// "trading paused" after it. The node refuses new trades on the account from
+// 24 hours before; after the expiry nothing can be signed, exits included.
+// Never hidden while it applies (AgentExpiryPrompt blocks in the last days).
 const props = defineProps<{ accounts: readonly AgentExpiryAccount[] }>()
 
 const now = ref(Date.now())
@@ -34,13 +35,13 @@ const notices = computed(() =>
       :data-state="notice.state"
     >
       <div class="agent-expiry__text">
-        <strong>{{ notice.title }}</strong>
+        <strong>{{ notice.label }} · {{ notice.title }}</strong>
         <span>{{ notice.detail }}</span>
       </div>
       <RouterLink
         :to="`/settings/accounts/${notice.accountId}/authorization?renew=1`"
         class="btn btn-sm agent-expiry__action"
-        >Renew agent</RouterLink
+        >Renew now</RouterLink
       >
     </aside>
   </div>
