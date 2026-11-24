@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 import { formatExactDecimal } from '@/lib/exactDecimalMath'
 import { useExecutionPreview, type ExecutionPreviewStatus } from '@/composables/useExecutionPreview'
 import { affordabilityAdvisory } from '@/lib/engineCommands/affordability'
+import { marketLimitLabel } from '@/lib/engineCommands/marketLimit'
 import { AffordabilityTransitionTracker } from '@/lib/engineCommands/affordabilityTelemetry'
 import {
   loadHyperliquidCapacity,
@@ -131,6 +132,7 @@ let capacityAbort: AbortController | null = null
 let ownerForm: HTMLFormElement | null = null
 const affordabilityTransitions = new AffordabilityTransitionTracker()
 
+const marketLimit = computed(() => marketLimitLabel(preview.value))
 const sourceLabel = computed(() => {
   switch (preview.value?.price_source) {
     case 'best_bid':
@@ -306,6 +308,10 @@ function isEditor(target: Element): boolean {
           props.quoteAsset ? 'Decision price (' + props.quoteAsset + ')' : 'Decision price'
         }}</span>
         <strong>{{ preview.decision_price }} · {{ sourceLabel }}</strong>
+        <template v-if="marketLimit">
+          <span>Market limit</span>
+          <strong class="market-limit" data-testid="preview-market-limit">{{ marketLimit }}</strong>
+        </template>
         <span>Normalized base</span>
         <strong>{{ preview.normalized_base_quantity }} {{ preview.symbol }}</strong>
         <span>{{
@@ -453,6 +459,10 @@ function isEditor(target: Element): boolean {
   text-align: right;
   font-weight: 400;
   font-family: var(--font-mono);
+}
+.preview-grid .market-limit {
+  color: var(--color-text);
+  font-weight: 600;
 }
 .preview-details {
   margin-top: 8px;

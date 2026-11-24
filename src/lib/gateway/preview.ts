@@ -51,6 +51,10 @@ export interface CommandPreview {
   children: ExecutionChildPreview[]
   instrument: InstrumentRulePreview
   warnings: string[]
+  // The worst price a market entry on Hyperliquid may fill at: its IOC
+  // limit, above the ask for a long, below the bid for a short. Absent for
+  // every other order.
+  market_limit_price?: ExactDecimal
 }
 
 export interface FeeRiskPreview {

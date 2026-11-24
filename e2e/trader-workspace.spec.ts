@@ -801,6 +801,30 @@ test('complete inline ticket previews and submits without opening the legacy for
   await expect(page.getByRole('dialog', { name: 'Chase Order' })).toHaveCount(0)
 })
 
+test('a market ticket shows the worst price it may fill at, on a phone too', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const workspace = page.getByTestId('trader-workspace')
+  await workspace.getByRole('button', { name: 'New trade', exact: true }).click()
+  const ticket = page.getByRole('form', { name: 'New trade order ticket' })
+  await ticket.getByRole('button', { name: 'market', exact: true }).click()
+  await ticket.getByLabel('Stop-loss price (USDC)').fill('62000')
+  await expect(ticket.getByText('Ready', { exact: true })).toBeVisible()
+  const limit = ticket.getByTestId('preview-market-limit')
+  await expect(limit).toHaveText('Fills up to 63,906.5')
+  await limit.scrollIntoViewIfNeeded()
+  await expect(limit).toBeInViewport()
+
+  await ticket.getByRole('button', { name: 'Sell / Short' }).click()
+  await ticket.getByLabel('Stop-loss price (USDC)').fill('65000')
+  await expect(limit).toHaveText('Fills down to 63,778.5')
+
+  await ticket.getByRole('button', { name: 'limit', exact: true }).click()
+  await ticket.getByLabel('Limit price (USDC)').fill('63900')
+  await expect(ticket.getByText('Ready', { exact: true })).toBeVisible()
+  await expect(ticket.getByText('Decision price (USDC)')).toBeVisible()
+  await expect(limit).toHaveCount(0)
+})
+
 test('a rejected preview is not presented as a rejected command', async ({ page }) => {
   await page.goto('/e2e/trader-workspace?preview_rejected=1')
   const ticket = page.getByRole('form', { name: 'New trade order ticket' })

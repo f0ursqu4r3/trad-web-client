@@ -354,6 +354,9 @@ gateway.previewCommand = async (
         observed_at_ms: Date.now(),
       },
       warnings: [],
+      ...(intent.kind === 'place_order' && intent.parameters.execution.kind === 'market'
+        ? { market_limit_price: intent.parameters.position_side === 'long' ? '63906.5' : '63778.5' }
+        : {}),
     },
   }
   telemetry.previewResponse(attempt)
