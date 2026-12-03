@@ -1,8 +1,8 @@
 [
   {
     "version": "0.11.2",
-    "status": "draft",
-    "released_at": null,
+    "status": "published",
+    "released_at": "2026-12-03",
     "channel": "Red means now",
     "summary": "A market order shows the worst price it may fill at and that limit now fits the trade, a close can no longer be blocked by a Hyperliquid margin change, an expiring Hyperliquid key is announced two weeks ahead, and a trade is only red when something needs you now.",
     "major": [
@@ -40,8 +40,8 @@
   },
   {
     "version": "0.11.0",
-    "status": "draft",
-    "released_at": null,
+    "status": "published",
+    "released_at": "2026-11-11",
     "channel": "Confirming, not reconciling",
     "summary": "A Chase whose cancel crosses a fill shows as confirming instead of flashing Reconcile, Edit protection right after a partial close waits for the stop to resize, a stop too far away to place is caught before the trade, and xyz markets can be listed first.",
     "major": [],
