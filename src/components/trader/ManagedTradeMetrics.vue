@@ -19,11 +19,13 @@ import { formatNumberAuto, formatNumberShort } from '@/lib/numberFormat'
 import { useAccountsStore } from '@/stores/accounts'
 import { useGatewayStore } from '@/stores/gateway'
 import { useMarketStore } from '@/stores/market'
+import { useAccountControlsWait } from './useAccountControlsWait'
 
 // stale: the account is resyncing, so quantities may be out of date and open
 // P&L is not computed from them.
 const props = defineProps<{ trade: ManagedTradeView; stale?: boolean }>()
 const emit = defineEmits<{ (event: 'move-protection', childId: string): void }>()
+const controlsWait = useAccountControlsWait()
 const accounts = useAccountsStore()
 const gateway = useGatewayStore()
 const markets = useMarketStore()
@@ -523,7 +525,7 @@ onBeforeUnmount(() => {
       <button
         class="btn btn-xs move-leg"
         type="button"
-        :disabled="trade.protection.status !== 'tracking'"
+        :disabled="trade.protection.status !== 'tracking' || controlsWait !== null"
         :title="`Move this ${child.protection_kind === 'stop_loss' ? 'stop loss' : 'take profit'}`"
         @click="emit('move-protection', child.child_id)"
       >
@@ -533,202 +535,4 @@ onBeforeUnmount(() => {
   </div>
 </template>
 
-<style scoped>
-.trade-metrics {
-  display: grid;
-  grid-template-columns: 0.75fr 1.1fr 0.85fr 1.25fr 1.35fr 1.4fr 0.6fr;
-  gap: 1px;
-  background: var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
-}
-.trade-metrics > div {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.12rem;
-  padding: 0.45rem 0.6rem;
-  background: var(--surface-sunken);
-}
-.trade-metrics span {
-  color: var(--fg-muted);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.trade-metrics strong {
-  overflow: hidden;
-  color: var(--fg-strong);
-  font-size: 13px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.metric-values {
-  display: grid;
-  min-width: 0;
-  gap: 0.5rem;
-}
-.metric-values-stacked {
-  display: flex;
-  flex-direction: column;
-  gap: 0.08rem;
-}
-.metric-values strong {
-  display: grid;
-  grid-template-columns: minmax(2.6rem, auto) minmax(0, 1fr);
-  min-width: 0;
-  gap: 0.4rem;
-  align-items: baseline;
-  font-size: 11px;
-  line-height: 1.15;
-}
-.metric-values small {
-  flex: none;
-  color: var(--fg-muted);
-  font-size: 9px;
-  font-weight: 400;
-  text-transform: uppercase;
-}
-.metric-values b {
-  overflow: hidden;
-  min-width: 0;
-  font: inherit;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pnl-note {
-  margin: 0.25rem 0 0;
-  color: var(--fg-muted);
-  font-size: 10px;
-  line-height: 1.35;
-}
-.fee-approx {
-  color: var(--state-warning);
-  font-size: 9px;
-  font-style: normal;
-  cursor: help;
-}
-.metric-inline-pair {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-.metric-inline-pair strong {
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.25rem;
-}
-.positive {
-  color: var(--state-success) !important;
-}
-.negative {
-  color: var(--state-error) !important;
-}
-.protection-strip {
-  display: flex;
-  min-height: 34px;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.75rem;
-  color: var(--fg-muted);
-  border-bottom: 1px solid var(--border-subtle);
-}
-.protection-strip svg {
-  color: var(--state-success);
-}
-.protection-strip.unprotected,
-.protection-strip.unprotected svg {
-  color: var(--state-warning);
-}
-.protection-state {
-  margin-left: auto;
-  font-size: 10px;
-  text-transform: uppercase;
-}
-.protection-legs {
-  border-bottom: 1px solid var(--border-subtle);
-  background: var(--surface-sunken);
-}
-.protection-legs > div {
-  display: grid;
-  min-height: 28px;
-  grid-template-columns: 32px minmax(80px, auto) minmax(90px, 1fr) auto auto;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.25rem 0.75rem;
-  border-top: 1px solid var(--border-subtle);
-  color: var(--fg-muted);
-  font-size: 11px;
-}
-.move-leg {
-  min-width: 44px;
-}
-.protection-legs strong {
-  color: var(--fg);
-  font-weight: 500;
-}
-.leg-kind {
-  padding: 0.1rem 0.25rem;
-  text-align: center;
-  border-radius: 2px;
-}
-.leg-kind.stop {
-  color: var(--state-error);
-  background: color-mix(in srgb, var(--state-error) 18%, transparent);
-}
-.leg-kind.take {
-  color: var(--state-success);
-  background: color-mix(in srgb, var(--state-success) 18%, transparent);
-}
-.leg-state {
-  text-transform: uppercase;
-  font-size: 9px;
-}
-@media (max-width: 1180px) {
-  .trade-metrics {
-    grid-template-columns: repeat(3, minmax(105px, 1fr));
-  }
-}
-@media (max-width: 760px) {
-  .trade-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .trade-metrics strong {
-    overflow-wrap: anywhere;
-    text-overflow: clip;
-    white-space: normal;
-  }
-  .trade-metrics > div {
-    gap: 0.08rem;
-    padding: 0.38rem 0.45rem;
-  }
-  .trade-metrics span {
-    font-size: 8px;
-  }
-  .trade-metrics strong {
-    font-size: 11px;
-    line-height: 1.2;
-  }
-  .protection-strip {
-    min-height: 27px;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.3rem 0.45rem;
-    font-size: 10px;
-  }
-  .protection-state {
-    margin-left: 0;
-  }
-  .protection-legs > div {
-    grid-template-columns: 32px minmax(0, 1fr) auto;
-    min-height: 24px;
-    padding: 0.18rem 0.45rem;
-  }
-  .leg-state {
-    grid-column: 2;
-  }
-  .move-leg {
-    grid-column: 3;
-  }
-}
-</style>
+<style scoped src="./ManagedTradeMetrics.css"></style>

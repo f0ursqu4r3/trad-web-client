@@ -22,6 +22,7 @@ import {
 } from './engineProjectionFixtureData'
 import { installProjectionProbe } from './projectionProbe'
 import { withRejectedClose } from './rejectedCloseFixture'
+import { holdAccountLoading } from './accountLoadingFixture'
 import {
   AUTHORED_ENTRY,
   EXPIRED_KEY_REASON,
@@ -483,6 +484,7 @@ onMounted(() => {
         gateway.connect()
       })
   } else gateway.status = 'ready'
+  holdAccountLoading(projections, fixtureAccountId, ENGINE_SUBSCRIPTION_ID, initialProjection)
 })
 onBeforeUnmount(() => {
   if (marketWire) gateway.disconnect()

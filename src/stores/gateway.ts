@@ -21,6 +21,7 @@ import { useAccountProjectionStore } from '@/stores/accountProjection'
 import { useAccountsStore } from '@/stores/accounts'
 import {
   accountCommandReadiness,
+  type AccountCommandReadiness,
   isNewExposureIntent,
   newExposureReadiness,
   newExposureSymbol,
@@ -306,14 +307,7 @@ export const useGatewayStore = defineStore('gateway', () => {
       return Promise.reject(new Error('no trading account is selected'))
     }
     const attempt = telemetry.attempt(intent, accountId, requestId, actionAttemptId)
-    const account = accounts.accounts.find((candidate) => candidate.id === accountId)
-    const exchangeCredentialReady =
-      account?.exchange !== 'hyperliquid' || account.exchange_metadata?.agent_approved === true
-    const readiness = accountCommandReadiness(
-      status.value === 'ready',
-      projections.byAccount[accountId]?.status,
-      exchangeCredentialReady,
-    )
+    const readiness = commandReadiness(accountId)
     if (!readiness.ready) {
       telemetry.readinessBlocked(attempt, readiness.code)
       return Promise.reject(new Error(readiness.reason!))
@@ -1062,15 +1056,20 @@ export const useGatewayStore = defineStore('gateway', () => {
     pendingHistoryCount.value = pendingHistories.size
   }
 
-  function newRiskReadiness(accountId: Uuid, symbol: string | null = null) {
+  // Whether a command for this account would be sent now; reactive, so
+  // controls can show they are waiting instead of refusing a press.
+  function commandReadiness(accountId: Uuid): AccountCommandReadiness {
     const account = accounts.accounts.find((candidate) => candidate.id === accountId)
-    const command = accountCommandReadiness(
+    return accountCommandReadiness(
       status.value === 'ready',
       projections.byAccount[accountId]?.status,
       account?.exchange !== 'hyperliquid' || account.exchange_metadata?.agent_approved === true,
     )
+  }
+
+  function newRiskReadiness(accountId: Uuid, symbol: string | null = null) {
     return newExposureReadiness(
-      command,
+      commandReadiness(accountId),
       projections.byAccount[accountId]?.view?.live.checkpoint,
       symbol,
     )
@@ -1078,6 +1077,7 @@ export const useGatewayStore = defineStore('gateway', () => {
 
   return {
     status,
+    commandReadiness,
     lastError,
     latencyMs,
     sessionValidUntil,

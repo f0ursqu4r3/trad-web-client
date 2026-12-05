@@ -7,6 +7,7 @@ import {
   HYPERLIQUID_AGENT_APPROVAL_REQUIRED_MESSAGE,
   ACCOUNT_RECONCILING_MESSAGE,
   accountCommandReadiness,
+  accountControlsWaitLabel,
   newExposureReadiness,
   newExposureSymbol,
   type NewRiskCheckpoint,
@@ -142,5 +143,27 @@ test('new-risk intents name the coin they open on', () => {
       },
     }),
     null,
+  )
+})
+
+test('trade controls say what they wait for instead of refusing a press', () => {
+  // 2026-12-05: a Close ½ one second after switching accounts was refused
+  // while the account loaded, with only a small line that a modal covered
+  assert.equal(accountControlsWaitLabel(accountCommandReadiness(true, 'ready')), null)
+  assert.equal(
+    accountControlsWaitLabel(accountCommandReadiness(true, 'subscribing')),
+    'Loading account…',
+  )
+  assert.equal(
+    accountControlsWaitLabel(accountCommandReadiness(true, 'stale')),
+    'Loading account…',
+  )
+  assert.equal(
+    accountControlsWaitLabel(accountCommandReadiness(false, 'ready')),
+    'Reconnecting…',
+  )
+  assert.match(
+    accountControlsWaitLabel(accountCommandReadiness(true, 'ready', false)) ?? '',
+    /Approve the Hyperliquid agent wallet/,
   )
 })

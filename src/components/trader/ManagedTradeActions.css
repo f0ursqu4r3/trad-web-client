@@ -1,0 +1,89 @@
+.trade-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.75rem;
+}
+.close-mode {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--fg-muted);
+}
+.shortcut-terms {
+  flex-basis: 100%;
+  color: var(--fg-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.input-compact {
+  width: 92px;
+  min-height: 28px;
+  padding-block: 0.2rem;
+}
+.action-unavailable {
+  opacity: 0.58;
+}
+.trade-actions .btn:disabled {
+  opacity: 0.4;
+  cursor: progress;
+}
+.controls-wait {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 11px;
+}
+.action-blocker {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0;
+  color: var(--state-warning);
+  font-size: 11px;
+}
+.close-reference {
+  padding: 0.05rem 0.2rem;
+  border: 1px solid var(--border-normal);
+  color: inherit;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: inherit;
+}
+.close-reference:hover,
+.close-reference:focus-visible {
+  border-color: var(--border-strong);
+  color: var(--fg);
+}
+@media (max-width: 480px) {
+  .trade-actions {
+    padding: 0.45rem;
+  }
+  .trade-actions > .btn,
+  .close-mode select {
+    min-height: 40px;
+  }
+}
+@media (max-width: 760px) {
+  .trade-actions {
+    gap: 0.28rem;
+    padding: 0.35rem 0.45rem;
+  }
+  .trade-actions :deep(.btn-sm) {
+    min-height: 25px;
+    padding: 0.2rem 0.42rem;
+    font-size: 10px;
+  }
+  .close-mode {
+    gap: 0.25rem;
+    font-size: 10px;
+  }
+  .input-compact {
+    width: 78px;
+    min-height: 25px;
+    font-size: 10px;
+  }
+}

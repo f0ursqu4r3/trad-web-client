@@ -140,3 +140,20 @@ export function isNewExposureIntent(intent: BrowserCommandIntent): boolean {
       return false
   }
 }
+
+// What a trade's exchange controls say while they wait. 2026-12-05: a
+// Close ½ pressed a second after switching accounts looked live, was refused
+// while the account loaded, and the refusal line was lost under the
+// protection editor. Controls now grey out and say why until they work.
+export function accountControlsWaitLabel(readiness: AccountCommandReadiness): string | null {
+  switch (readiness.code) {
+    case null:
+      return null
+    case 'account_initializing':
+      return 'Loading account…'
+    case 'gateway_reconnecting':
+      return 'Reconnecting…'
+    default:
+      return readiness.reason
+  }
+}

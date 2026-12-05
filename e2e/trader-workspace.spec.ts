@@ -323,6 +323,26 @@ test('visible Chase close preset submits once without a review dialog', async ({
   expect(evidence.intent.parameters.execution).toEqual({ kind: 'chase' })
 })
 
+test('trade controls are greyed out while the account loads', async ({ page }) => {
+  // 2026-12-05: a Close ½ one second after switching accounts looked live,
+  // was refused while the account loaded, and its note was lost
+  await page.goto('/e2e/trader-workspace?account_loading=2500')
+  const eth = page.getByTestId('managed-trade-card').filter({ hasText: 'ETH' })
+  await expect(eth.getByTestId('controls-wait')).toHaveText('Loading account…')
+  await expect(eth.getByRole('button', { name: 'Close ½' })).toBeDisabled()
+  await expect(eth.getByRole('button', { name: 'Edit protection' })).toBeDisabled()
+  await expect(eth.getByRole('button', { name: 'close all', exact: true })).toBeDisabled()
+  await expect(eth.getByRole('button', { name: 'move', exact: true }).first()).toBeDisabled()
+
+  await expect(eth.getByTestId('controls-wait')).toHaveCount(0)
+  await expect(eth.getByRole('button', { name: 'Close ½' })).toBeEnabled()
+  await eth.getByRole('button', { name: 'Close ½' }).click()
+  await expect(eth.getByRole('status').filter({ hasText: 'Chase close accepted' })).toBeVisible()
+  const evidence = JSON.parse((await page.getByTestId('submitted-command-evidence').textContent())!)
+  expect(evidence.count).toBe(1)
+  expect(evidence.intent.kind).toBe('close_exposure')
+})
+
 test('Market and Limit close actions retain the review form', async ({ page }) => {
   const eth = page.getByTestId('managed-trade-card').filter({ hasText: 'ETH' })
   await eth.getByLabel('Close as').selectOption('market')

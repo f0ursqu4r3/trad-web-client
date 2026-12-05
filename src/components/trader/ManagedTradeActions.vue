@@ -24,6 +24,7 @@ import { managedTradeActions } from '@/lib/projection/tradeWorkspaceActions'
 import { useAccountsStore } from '@/stores/accounts'
 import { isExactZero } from '@/lib/exactDecimalMath'
 import { CommandOutcomeUnknownError, useGatewayStore } from '@/stores/gateway'
+import { useAccountControlsWait } from './useAccountControlsWait'
 import {
   newActionAttemptId,
   recordTelemetry,
@@ -49,6 +50,7 @@ const shortcutState = ref<'idle' | 'submitting' | 'accepted' | 'unknown'>('idle'
 const shortcutMessage = ref<string | null>(null)
 const shortcutRequestId = ref<string | null>(null)
 const shortcutCommandId = ref<string | null>(null)
+const controlsWait = useAccountControlsWait()
 
 const actions = computed(() => managedTradeActions(props.trade, props.snapshot))
 const closeAction = computed(() => actions.value.close)
@@ -158,7 +160,7 @@ watch(protectionBlocker, (blocker) => {
 onBeforeUnmount(endProtectionWait)
 
 function openClose(percent: string | null): void {
-  if (shortcutState.value !== 'idle') return
+  if (shortcutState.value !== 'idle' || controlsWait.value !== null) return
   if (closeAction.value === null) {
     if (closeBlocker.value !== null) blockAction('partial_close', closeBlocker.value)
     return
@@ -213,6 +215,7 @@ async function submitChaseShortcut(percent: string | null): Promise<void> {
 }
 
 function openProtection(): void {
+  if (controlsWait.value !== null) return
   const blocker = protectionBlocker.value
   if (blocker === null) {
     editProtectionOpen.value = true
@@ -240,7 +243,7 @@ function endProtectionWait(): void {
 }
 
 function openRearm(): void {
-  if (rearm.value.kind !== 'available') return
+  if (rearm.value.kind !== 'available' || controlsWait.value !== null) return
   rearmMessage.value = null
   rearmOpen.value = true
 }
@@ -288,6 +291,7 @@ async function copyActiveCloseReference(): Promise<void> {
 }
 
 function openAction(action: LifecycleAction): void {
+  if (controlsWait.value !== null) return
   closePercent.value = null
   selectedAction.value = action
 }
@@ -301,6 +305,9 @@ defineExpose({ openClose, openTakeover })
 
 <template>
   <div class="trade-actions">
+    <p v-if="controlsWait" class="controls-wait" role="status" data-testid="controls-wait">
+      {{ controlsWait }}
+    </p>
     <label v-if="closeAction" class="close-mode">
       <span>Close as</span>
       <select v-model="closeExecution" class="input input-compact">
@@ -322,7 +329,7 @@ defineExpose({ openClose, openTakeover })
           'action-unavailable': !closeAction,
         }"
         type="button"
-        :disabled="shortcutState !== 'idle'"
+        :disabled="shortcutState !== 'idle' || controlsWait !== null"
         @click="openClose(preset.percent)"
       >
         {{ preset.label }}
@@ -335,6 +342,7 @@ defineExpose({ openClose, openTakeover })
       type="button"
       :aria-disabled="protectionBlocker !== null"
       :class="{ 'action-unavailable': protectionBlocker !== null }"
+      :disabled="controlsWait !== null"
       @click="openProtection"
     >
       Edit protection
@@ -346,6 +354,7 @@ defineExpose({ openClose, openTakeover })
       data-testid="rearm-protection"
       :aria-disabled="rearm.kind !== 'available'"
       :class="{ 'action-unavailable': rearm.kind !== 'available' }"
+      :disabled="controlsWait !== null"
       title="Places Trad's stop/TP again; orders you placed on Hyperliquid are not touched."
       @click="openRearm"
     >
@@ -377,6 +386,7 @@ defineExpose({ openClose, openTakeover })
       :key="action.kind"
       class="btn btn-sm"
       type="button"
+      :disabled="controlsWait !== null"
       @click="openAction(action)"
     >
       {{ action.label }}
@@ -385,6 +395,7 @@ defineExpose({ openClose, openTakeover })
       v-if="takeoverAction"
       class="btn btn-sm btn-outline-warn"
       type="button"
+      :disabled="controlsWait !== null"
       @click="openAction(takeoverAction)"
     >
       Take over
@@ -417,84 +428,4 @@ defineExpose({ openClose, openTakeover })
   />
 </template>
 
-<style scoped>
-.trade-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.6rem 0.75rem;
-}
-.close-mode {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--fg-muted);
-}
-.shortcut-terms {
-  flex-basis: 100%;
-  color: var(--fg-muted);
-  font-size: 11px;
-  overflow-wrap: anywhere;
-}
-.input-compact {
-  width: 92px;
-  min-height: 28px;
-  padding-block: 0.2rem;
-}
-.action-unavailable {
-  opacity: 0.58;
-}
-.action-blocker {
-  display: flex;
-  flex-basis: 100%;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0.2rem 0 0;
-  color: var(--state-warning);
-  font-size: 11px;
-}
-.close-reference {
-  padding: 0.05rem 0.2rem;
-  border: 1px solid var(--border-normal);
-  color: inherit;
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: inherit;
-}
-.close-reference:hover,
-.close-reference:focus-visible {
-  border-color: var(--border-strong);
-  color: var(--fg);
-}
-@media (max-width: 480px) {
-  .trade-actions {
-    padding: 0.45rem;
-  }
-  .trade-actions > .btn,
-  .close-mode select {
-    min-height: 40px;
-  }
-}
-@media (max-width: 760px) {
-  .trade-actions {
-    gap: 0.28rem;
-    padding: 0.35rem 0.45rem;
-  }
-  .trade-actions :deep(.btn-sm) {
-    min-height: 25px;
-    padding: 0.2rem 0.42rem;
-    font-size: 10px;
-  }
-  .close-mode {
-    gap: 0.25rem;
-    font-size: 10px;
-  }
-  .input-compact {
-    width: 78px;
-    min-height: 25px;
-    font-size: 10px;
-  }
-}
-</style>
+<style scoped src="./ManagedTradeActions.css"></style>

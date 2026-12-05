@@ -1,5 +1,31 @@
 [
   {
+    "version": "0.11.4",
+    "status": "published",
+    "released_at": "2026-12-05",
+    "channel": "No lost clicks",
+    "summary": "A trade\u2019s buttons now show when they are waiting: for a moment after you switch accounts they are greyed out with \u201cLoading account\u2026\u201d, instead of looking ready and ignoring the press.",
+    "major": [
+      "For a second or two after you open or switch accounts, Trad is still loading that account\u2019s live state. A trade\u2019s close, edit protection, move, re-arm and take-over buttons are now greyed out during that time, with \u201cLoading account\u2026\u201d above them, and come back by themselves when it has loaded. Before, they looked ready, a press was refused, and the only sign was a small note that an open editor could hide, so a close could seem to have gone through when it had not."
+    ],
+    "minor": [
+      "While the connection is coming back the same buttons say \u201cReconnecting\u2026\u201d."
+    ],
+    "fixes": [
+      "A close pressed a moment after switching accounts could be refused without a clear sign. The buttons now wait visibly instead."
+    ],
+    "details": [
+      {
+        "category": "major",
+        "title": "Trade buttons while an account loads",
+        "items": [
+          "Greyed out: Close all, Close \u00bd, \u2153 and \u00bc, Edit protection, the stop and take-profit move buttons, Re-arm protection and Take over.",
+          "Nothing is queued: a press while loading does nothing, so a close never goes out later at a price you did not see. Press again once the buttons come back."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.11.3",
     "status": "published",
     "released_at": "2026-12-05",

@@ -18,6 +18,7 @@ import ManagedTradeExpansion from './ManagedTradeExpansion.vue'
 import ManagedTradeMenu, { type ManagedTradeDetailTab } from './ManagedTradeMenu.vue'
 import ManagedTradeMetrics from './ManagedTradeMetrics.vue'
 import ManagedTradeStatus from './ManagedTradeStatus.vue'
+import { useAccountControlsWait } from './useAccountControlsWait'
 import { recordTelemetry } from '@/lib/telemetry'
 import MarketSymbolLabel from '@/components/general/MarketSymbolLabel.vue'
 
@@ -44,6 +45,7 @@ interface ActionBarApi {
 const ui = useProjectionUiStore()
 const accounts = useAccountsStore()
 const actionBar = ref<ActionBarApi | null>(null)
+const controlsWait = useAccountControlsWait()
 const tradeMenu = ref<InstanceType<typeof ManagedTradeMenu> | null>(null)
 const detailTab = ref<ManagedTradeDetailTab>('orders')
 const moveProtectionOpen = ref(false)
@@ -144,6 +146,7 @@ const touchContext = longPress((_: ManagedTradeView, x, y) => {
 })
 
 function openMoveProtection(childId: string): void {
+  if (controlsWait.value !== null) return
   moveChildId.value = childId
   moveProtectionOpen.value = true
 }
@@ -236,6 +239,7 @@ async function copyTradeId(): Promise<void> {
           v-if="availableActions.takeover"
           class="btn btn-xs btn-outline-warn"
           type="button"
+          :disabled="controlsWait !== null"
           @click="actionBar?.openTakeover()"
         >
           take over
@@ -244,6 +248,8 @@ async function copyTradeId(): Promise<void> {
           v-if="availableActions.close"
           class="btn btn-xs btn-outline-danger"
           type="button"
+          :disabled="controlsWait !== null"
+          :title="controlsWait ?? undefined"
           @click="actionBar?.openClose(null)"
         >
           close all
@@ -310,204 +316,4 @@ async function copyTradeId(): Promise<void> {
   />
 </template>
 
-<style scoped>
-.trade-card {
-  border: 1px solid var(--border-normal);
-  border-left: 3px solid var(--border-strong);
-  background: var(--surface-base);
-  transition: border-color var(--duration-fast) var(--ease-out-standard);
-}
-.trade-card:hover,
-.trade-card.expanded {
-  border-color: var(--border-strong);
-}
-.trade-card.selected {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg-muted) 72%, transparent);
-}
-.trade-card.focused {
-  animation: trade-focus 900ms var(--ease-out-standard);
-}
-.trade-card.trade-attention {
-  border-left-color: var(--state-error);
-}
-.trade-card.trade-entering,
-.trade-card.trade-closing {
-  border-left-color: var(--state-warning);
-}
-.trade-card.trade-entering {
-  border-left-color: var(--state-info);
-}
-.trade-card.trade-active {
-  border-left-color: var(--state-success);
-}
-.trade-card.trade-taken_over {
-  border-left-color: var(--state-info);
-}
-.trade-heading {
-  display: flex;
-  min-height: 42px;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  padding: 0.35rem 0.75rem;
-  background: color-mix(in srgb, var(--surface-muted) 72%, var(--surface-base));
-  border-bottom: 1px solid var(--border-subtle);
-}
-.trade-header-actions {
-  display: flex;
-  margin-left: auto;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.35rem;
-}
-.trade-expand {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--fg);
-  background: none;
-  border: 0;
-}
-.trade-expand strong {
-  font-size: 15px;
-}
-.trade-side {
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-.trade-side.long {
-  color: var(--state-success);
-}
-.trade-side.short {
-  color: var(--state-error);
-}
-.trade-kind {
-  color: var(--fg-muted);
-  font-size: 12px;
-}
-.trade-created-at {
-  color: var(--fg-muted);
-  font-size: 10px;
-  white-space: nowrap;
-}
-.trade-id {
-  flex: 0 0 auto;
-  padding: 0.1rem 0.25rem;
-  border: 1px solid transparent;
-  color: var(--fg-muted);
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1.2;
-}
-.trade-id:hover,
-.trade-id:focus-visible {
-  border-color: var(--border-strong);
-  color: var(--fg);
-}
-.trade-nickname {
-  overflow: hidden;
-  max-width: 16rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.trade-pin {
-  color: var(--fg-muted);
-}
-.trade-heading-status {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.pill-active {
-  --_c: var(--state-success);
-}
-.pill-entering,
-.pill-closing {
-  --_c: var(--state-warning);
-}
-.pill-entering {
-  --_c: var(--state-info);
-}
-.pill-attention {
-  --_c: var(--state-error);
-}
-.pill-taken_over {
-  --_c: var(--state-info);
-}
-.pill-stale {
-  --_c: var(--state-warning);
-}
-.trade-card.stale .trade-metrics {
-  opacity: 0.6;
-}
-.trade-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-.trade-card.with-mini-chart .trade-body {
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 34%);
-}
-.trade-summary {
-  min-width: 0;
-}
-.mini-chart {
-  min-width: 0;
-  border-left: 1px solid var(--border-normal);
-}
-@keyframes trade-focus {
-  0%,
-  100% {
-    outline-color: transparent;
-  }
-  35% {
-    outline-color: var(--fg-strong);
-  }
-}
-.trade-card.focused {
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-}
-@media (max-width: 760px) {
-  .trade-card {
-    border-left-width: 2px;
-  }
-  .trade-heading {
-    min-height: 34px;
-    gap: 0.35rem;
-    padding: 0.25rem 0.4rem;
-  }
-  .trade-expand {
-    flex: 1 1 auto;
-    gap: 0.32rem;
-  }
-  .trade-expand strong {
-    font-size: 13px;
-  }
-  .trade-kind,
-  .trade-side {
-    font-size: 10px;
-  }
-  .trade-created-at {
-    font-size: 9px;
-  }
-  .trade-header-actions {
-    display: none;
-  }
-  .trade-heading-status {
-    margin-left: auto;
-    gap: 0.25rem;
-  }
-  .trade-card.with-mini-chart .trade-body {
-    grid-template-columns: 1fr;
-  }
-  .mini-chart {
-    border-top: 1px solid var(--border-normal);
-    border-left: 0;
-  }
-}
-</style>
+<style scoped src="./ManagedTradeCard.css"></style>
