@@ -1,5 +1,33 @@
 [
   {
+    "version": "0.11.3",
+    "status": "published",
+    "released_at": "2026-12-05",
+    "channel": "Catch the bounce",
+    "summary": "A Trailing Entry now fills on a fast bounce: when it fires it may fill up to the same limit a market order gets, sized so its risk stays within your budget.",
+    "major": [
+      "When a Trailing Entry fires, its order may fill up to your account’s market guard widened to a tenth of the stop distance, never past 1% (the same limit market orders got in 0.11.2). Before, it was held to the guard alone, so a sharp bounce could leave it unfilled or only partly filled."
+    ],
+    "minor": [
+      "The Trailing Entry ticket estimates the size at that limit, so the preview matches what the trigger will send.",
+      "Continuing a missed Trailing Entry uses the same limit at the price you continue at."
+    ],
+    "fixes": [
+      "A Trailing Entry is sized at the exact limit its order is sent with, so a fill anywhere inside it keeps the trade within its risk."
+    ],
+    "details": [
+      {
+        "category": "major",
+        "title": "Trailing Entry",
+        "items": [
+          "A long Trailing Entry waits for the price to reach its activation price, follows the low down, and buys when the price bounces by your jump percentage. A short one mirrors this.",
+          "If the price breaks your stop while it is still following, it ends without entering.",
+          "The limit is worked out from the price that triggered it and your stop: with a stop 3% away the order may fill up to 0.3% above the trigger price for a long (below it for a short). If the price runs past that before Hyperliquid matches the order, it pauses with what it got and can be continued from the trade."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.11.2",
     "status": "published",
     "released_at": "2026-12-03",
