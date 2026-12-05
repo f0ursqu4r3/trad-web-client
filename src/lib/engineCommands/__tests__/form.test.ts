@@ -13,6 +13,7 @@ import {
   sizingModeFromPreference,
   sizingModePreference,
   sizingIntent,
+  trailingEntrySizingError,
 } from '../form.ts'
 import { protectionForm, singleProtectionPriceChange } from '../protectionAmendment.ts'
 import {
@@ -441,4 +442,12 @@ test('trailing-entry and flatten drafts map directly to public intents', () => {
     kind: 'cancel_entry_work',
     parameters: { target: { kind: 'account' } },
   })
+})
+
+test('a Trailing Entry is sized only by risk at a stop', () => {
+  assert.equal(trailingEntrySizingError('risk_at_stop', true), null)
+  // 2026-12-05: a fixed 1.4847 BTC was sent as $1.4847 of risk
+  assert.match(trailingEntrySizingError('base', true) ?? '', /Size by risk/)
+  assert.match(trailingEntrySizingError('quote_notional', true) ?? '', /Size by risk/)
+  assert.match(trailingEntrySizingError('risk_at_stop', false) ?? '', /needs a stop/)
 })

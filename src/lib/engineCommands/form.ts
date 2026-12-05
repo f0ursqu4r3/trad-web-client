@@ -68,6 +68,20 @@ export interface StopLossFormState {
 
 const DECIMAL = /^(?:0|[1-9]\d*)(?:\.\d+)?$/
 
+// A Trailing Entry is sized only by risk at its stop: the engine works out
+// the quantity from the stop when it fires. A fixed size typed into the
+// ticket would be read as dollars of risk (2026-12-05: 1.4847 BTC became
+// $1.4847 of risk and the preview refused it as below the minimum).
+export function trailingEntrySizingError(mode: SizingMode, stopEnabled: boolean): string | null {
+  if (mode !== 'risk_at_stop') {
+    return 'A Trailing Entry is sized by risk: choose Size by risk and enter what you would lose at the stop.'
+  }
+  if (!stopEnabled) {
+    return 'A Trailing Entry needs a stop: Trad sizes it from the distance to the stop when it fires.'
+  }
+  return null
+}
+
 export function exactDecimal(value: string, label: string, allowZero = false): string {
   const normalized = value.trim()
   if (!DECIMAL.test(normalized)) {

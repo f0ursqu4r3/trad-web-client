@@ -61,8 +61,10 @@ function removeTakeProfit(id: string): void {
         v-model="draft.protection.stopLoss.enabled"
         data-telemetry-field="stop_loss_enabled"
         type="checkbox"
+        :disabled="draft.entryType === 'trailing'"
       />
-      Protective stop market <span>recommended</span>
+      Protective stop market
+      <span>{{ draft.entryType === 'trailing' ? 'required for trailing' : 'recommended' }}</span>
     </label>
     <FormField
       v-if="draft.protection.stopLoss.enabled"

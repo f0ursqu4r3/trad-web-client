@@ -31,11 +31,15 @@ const presets = computed(() =>
       type="button"
       data-telemetry-field="sizing_mode"
       :class="{ active: draft.sizingMode !== 'risk_at_stop' }"
+      :disabled="draft.entryType === 'trailing'"
       @click="draft.sizingMode = 'quote_notional'"
     >
       Fixed size
     </button>
   </div>
+  <p v-if="draft.entryType === 'trailing'" class="sizing-note">
+    A Trailing Entry is sized by risk: when it fires, Trad works out the size from your stop.
+  </p>
 
   <div class="ticket-grid">
     <FormField
@@ -118,6 +122,15 @@ const presets = computed(() =>
   color: var(--fg-muted);
   background: var(--surface-sunken);
   border: 0;
+}
+.sizing-modes button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sizing-note {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 10px;
 }
 .sizing-modes button.active {
   color: var(--accent-color);

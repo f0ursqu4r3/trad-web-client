@@ -2,6 +2,7 @@ import type { BrowserCommandIntent, PositionSideIntent, TimeInForceIntent } from
 import {
   newEntryProtectionState,
   sizingModeFromPreference,
+  trailingEntrySizingError,
   type ProtectionFormState,
   type ShapeMode,
   type SizingMode,
@@ -140,6 +141,11 @@ export function applyTradeTicketPrefill(
 
 export function buildTradeTicketIntent(draft: TradeTicketDraft): BrowserCommandIntent {
   if (draft.entryType === 'trailing') {
+    const sizingError = trailingEntrySizingError(
+      draft.sizingMode,
+      draft.protection.stopLoss.enabled,
+    )
+    if (sizingError !== null) throw new Error(sizingError)
     return buildPlaceTrailingEntryIntent({
       symbol: draft.symbol,
       positionSide: draft.positionSide,

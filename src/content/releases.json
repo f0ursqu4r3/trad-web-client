@@ -13,7 +13,8 @@
       "Continuing a missed Trailing Entry uses the same limit at the price you continue at."
     ],
     "fixes": [
-      "A Trailing Entry is sized at the exact limit its order is sent with, so a fill anywhere inside it keeps the trade within its risk."
+      "A Trailing Entry is sized at the exact limit its order is sent with, so a fill anywhere inside it keeps the trade within its risk.",
+      "The ticket offered Fixed size and an optional stop for a Trailing Entry, but it is always sized by risk at its stop: a size typed as BTC was read as dollars of risk and refused as below the minimum. Trailing now keeps Size by risk and the stop on, and says why."
     ],
     "details": [
       {

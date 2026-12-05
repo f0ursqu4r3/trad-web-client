@@ -984,6 +984,29 @@ test('offers exact latest-trade distance controls for activation and take profit
   await expect(takeProfitField.getByText(/current \+5%/)).toBeVisible()
 })
 
+test('a trailing ticket is sized by risk at a required stop', async ({ page }) => {
+  // 2026-12-05: a fixed 1.4847 BTC on a trailing ticket was sent as $1.4847
+  // of risk and refused as below the minimum
+  const ticket = page.getByRole('form', { name: 'New trade order ticket' })
+  await ticket.getByRole('button', { name: 'Fixed size', exact: true }).click()
+  await ticket.getByRole('button', { name: 'Trailing', exact: true }).click()
+
+  await expect(ticket.getByRole('button', { name: 'Size by risk', exact: true })).toHaveClass(
+    /active/,
+  )
+  await expect(ticket.getByRole('button', { name: 'Fixed size', exact: true })).toBeDisabled()
+  await expect(ticket.getByText(/A Trailing Entry is sized by risk/)).toBeVisible()
+  const stopToggle = ticket.getByLabel(/Protective stop/)
+  await expect(stopToggle).toBeChecked()
+  await expect(stopToggle).toBeDisabled()
+  await expect(ticket.getByText('required for trailing')).toBeVisible()
+
+  // other entry types keep both choices
+  await ticket.getByRole('button', { name: 'chase', exact: true }).click()
+  await expect(ticket.getByRole('button', { name: 'Fixed size', exact: true })).toBeEnabled()
+  await expect(ticket.getByLabel(/Protective stop/)).toBeEnabled()
+})
+
 test('requires an immediate override for fresh likely insufficient margin advice', async ({
   page,
 }) => {
